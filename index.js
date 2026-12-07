@@ -8,19 +8,24 @@ const passport = require("passport");
 
 const PORT = process.env.PORT || 8000
 
+// Production must set its own session secret; the fallback is for local development only
+if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
+    throw new Error('SESSION_SECRET must be set in production')
+}
+const SESSION_SECRET = process.env.SESSION_SECRET || "Our little secret."
+
 // Routes
 const userRoutes = require('./routes/userRoutes')
 const authRoutes = require('./routes/authRoutes')
 const roomRoutes = require('./routes/roomRoutes')
 const reservationRoutes = require('./routes/reservationRoutes')
 const reviewRoutes = require('./routes/reviewRoutes')
-const contactRoutes = require('./routes/contactRoutes')
 
 const app = express()
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 app.use(session({
-    secret: "Our little secret.",
+    secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: false
 }));
@@ -46,7 +51,6 @@ app.use('/api/auth', authRoutes)
 app.use('/api/room', roomRoutes)
 app.use('/api/reservation', reservationRoutes)
 app.use('/api/review', reviewRoutes)
-app.use('/api/contact', contactRoutes)
 
 db.sequelize.sync().then((req) => {
     app.listen(PORT, () => {
